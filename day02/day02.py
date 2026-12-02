@@ -1,6 +1,7 @@
 import os.path
 
 examples = ["obbvb", "roygbv", "vbgyor", "vvvvvv"]
+examples2 = ["rybryb", "vrvbvg", "groovyyoyo", "roygbvroygbvroygbv"]
 
 def part1(input: str):
     pattern = "roygbv"
@@ -19,7 +20,27 @@ def part1(input: str):
 
 
 def part2(input: str):
-    pass
+    pattern = "roygbv"
+    modulo = len(pattern)
+    program = [pattern.index(waypoint) for waypoint in input.strip()]
+
+    curr_waypoint = 0
+    curr_dist = 0
+    while program:
+        best_pos = 0
+        best_dist = 0
+        for i, waypoint in enumerate(program):
+            if waypoint <= curr_waypoint:
+                waypoint += modulo
+            dist = waypoint - curr_waypoint
+            if dist > best_dist:
+                best_pos, best_dist = i, dist
+
+        curr_dist += best_dist
+        curr_waypoint = program[best_pos] % modulo
+        del program[best_pos]
+
+    print(curr_dist)
 
 print("# Example")
 print("## Part 1")
@@ -27,7 +48,8 @@ for example in examples:
     part1(example);
 print()
 print("## Part 2")
-# part2(example)
+for example in examples2:
+    part2(example)
 print()
 
 print("# input.txt")
