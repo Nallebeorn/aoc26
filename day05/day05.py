@@ -2,8 +2,6 @@ import os.path
 
 example = """[9] [*9] [/2] [1->9] [oct] [bksp]"""
 
-example2 = """"""
-
 class Op:
     PSH = 0
     MUL = 1
