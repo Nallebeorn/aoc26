@@ -100,7 +100,7 @@ def part2(input: str, known_coords: dict[int, tuple[int, int]], solve_for: int):
 
     corner_solutions = [solve_for_light(corner, known_coords) for corner in corners]
     real_corner_coords = {}
-    print("solutions", corner_solutions[0])
+    # print("solutions", corner_solutions[0])
     for x1, y1 in corner_solutions[0]:
         for corner2 in corner_solutions[1:]:
             for x2, y2 in corner2:
@@ -124,10 +124,10 @@ def part2(input: str, known_coords: dict[int, tuple[int, int]], solve_for: int):
                                             }
                                             break
 
-    print("corner coords", real_corner_coords)
+    # print("corner coords", real_corner_coords)
 
-    print("known", known_coords)
-    print("known+", known_coords | {corners[0]: next(iter(real_corner_coords))})
+    # print("known", known_coords)
+    # print("known+", known_coords | {corners[0]: next(iter(real_corner_coords))})
     solution = solve_for_light(solve_for, known_coords | real_corner_coords)
 
     # square_size = max(max(dist for dist in distances.values()) for distances in dist_from_corners.values())
@@ -135,7 +135,8 @@ def part2(input: str, known_coords: dict[int, tuple[int, int]], solve_for: int):
     # print(corners)
     # print(square_size)
     # print(dist_to_light)
-    print(solution, len(solution))
+    # print(solution, len(solution))
+    assert len(solution) == 1
     return ",".join(str(v) for v in solution.pop())
 
 
