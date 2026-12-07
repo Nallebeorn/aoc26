@@ -29,8 +29,8 @@ def part1(input: str):
         dist_from_corners[corner] = dist_to_light
 
         while frontier:
-            light, dist = frontier.pop()
-            if light not in dist_to_light or dist < dist_to_light[light]:
+            light, dist = frontier.pop(0)
+            if light not in dist_to_light:
                 dist_to_light[light] = dist
                 for next in lights[light]:
                     frontier.append((next, dist + 1))
@@ -40,7 +40,10 @@ def part1(input: str):
             if len({dist_from_corners[corner][light] for corner in corners}) == 1:
                 return light
 
-    square_size = max(max(dist for dist in distances.values()) for distances in dist_from_corners.values())
+    square_size = max(
+        max(dist for dist in distances.values())
+        for distances in dist_from_corners.values()
+    )
 
     # print(corners)
     # print("size", square_size)
@@ -60,30 +63,72 @@ def part2(input: str, known_coords: dict[int, tuple[int, int]], solve_for: int):
             lights.setdefault(id, set()).add(to_id)
             lights.setdefault(to_id, set()).add(id)
     # print(lights)
-    frontier = [(solve_for, 0)]
-    dist_to_light: dict[int, int] = {}
+    #
 
-    while frontier:
-        light, dist = frontier.pop()
-        if light not in dist_to_light or dist < dist_to_light[light]:
-            dist_to_light[light] = dist
-            for neighbour in lights[light]:
-                frontier.append((neighbour, dist + 1))
+    corners = [l for l, c in lights.items() if len(c) == 2]
 
-    solution = []
-    x1, y1 = known_coords[1]
-    dist1 = dist_to_light[1]
-    x2, y2 = known_coords[2]
-    x3, y3 = known_coords[3]
-    for dy in range(-dist1, dist1 + 1):
-        for dx in range(-dist1, dist1 + 1):
-            x, y = x1 + dx, y1 + dy
-            if (
-                abs(x1 - x) + abs(y1 - y) == dist_to_light[1]
-                and abs(x2 - x) + abs(y2 - y) == dist_to_light[2]
-                and abs(x3 - x) + abs(y3 - y) == dist_to_light[3]
-            ):
-                solution.append((x, y))
+    dists_from_light: dict[int, dict[int, int]] = {}
+
+    for root in [solve_for] + corners:
+        frontier = [(root, 0)]
+        dist_to_light: dict[int, int] = {}
+        dists_from_light[root] = dist_to_light
+
+        while frontier:
+            light, dist = frontier.pop(0)
+            if light not in dist_to_light:
+                dist_to_light[light] = dist
+                for neighbour in lights[light]:
+                    frontier.append((neighbour, dist + 1))
+
+    def solve_for_light(light: int, known_coords: dict[int, tuple[int, int]]):
+        dist_to_light = dists_from_light[light]
+        solution: set[tuple[int, int]] = set()
+        known_light = next(iter(known_coords))
+        x1, y1 = known_coords[known_light]
+        dist1 = dist_to_light[known_light]
+        for dy in range(-dist1, dist1 + 1):
+            for dx in range(-dist1, dist1 + 1):
+                x, y = x1 + dx, y1 + dy
+                if all(
+                    abs(kx - x) + abs(ky - y) == dist_to_light[kl]
+                    for kl, (kx, ky) in known_coords.items()
+                ):
+                    solution.add((x, y))
+
+        return solution
+
+    corner_solutions = [solve_for_light(corner, known_coords) for corner in corners]
+    real_corner_coords = {}
+    print("solutions", corner_solutions[0])
+    for x1, y1 in corner_solutions[0]:
+        for corner2 in corner_solutions[1:]:
+            for x2, y2 in corner2:
+                if y1 == y2 and x1 != x2:
+                    dx = abs(x2 - x1)
+                    for corner3 in [c for c in corner_solutions[1:] if c != corner2]:
+                        for x3, y3 in corner3:
+                            if x3 == x1 and abs(y3 - y1) == dx:
+                                for corner4 in [
+                                    c
+                                    for c in corner_solutions[1:]
+                                    if c != corner2 and c != corner3
+                                ]:
+                                    for x4, y4 in corner4:
+                                        if abs(x4 - x1) == dx and abs(y4 - y1) == dx:
+                                            real_corner_coords = {
+                                                corners[0]: (x1, y1),
+                                                corners[corner_solutions.index(corner2)]: (x2, y2),
+                                                corners[corner_solutions.index(corner3)]: (x3, y3),
+                                                corners[corner_solutions.index(corner4)]: (x4, y4),
+                                            }
+                                            break
+
+    print("corner coords", real_corner_coords)
+
+    print("known", known_coords)
+    print("known+", known_coords | {corners[0]: next(iter(real_corner_coords))})
+    solution = solve_for_light(solve_for, known_coords | real_corner_coords)
 
     # square_size = max(max(dist for dist in distances.values()) for distances in dist_from_corners.values())
 
@@ -91,8 +136,7 @@ def part2(input: str, known_coords: dict[int, tuple[int, int]], solve_for: int):
     # print(square_size)
     # print(dist_to_light)
     print(solution, len(solution))
-    print([dist_to_light[1], dist_to_light[2], dist_to_light[3]])
-    return ",".join(str(v) for v in solution[0])
+    return ",".join(str(v) for v in solution.pop())
 
 
 print("# Example")
