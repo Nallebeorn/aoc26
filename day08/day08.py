@@ -25,14 +25,25 @@ def part1(input: str):
 
     return string[pass_start:pass_start+pass_length]
 
-
 def part2(input: str):
-    return
+    lines = input.strip().splitlines()
+    seed = lines[0].split()[-1]
+    pass_start = int(lines[1].split()[-1]) - 1# + 100000000000000
+    pass_length = int(lines[2].split()[-1])
+    # print(seed, pass_start, pass_length)
+
+    def resolve_char(i: int) -> str:
+        if i < len(seed):
+            return seed[i]
+        return "" # how to derive?
+
+
 
 print("# Example")
 print("## Part 1")
 print(part1(example))
 print()
+print("## Part 2")
 print(part2(example))
 print()
 
@@ -44,4 +55,7 @@ print("## Part 1")
 print(part1(input))
 print()
 print("## Part 2")
-print(part2(input))
+# print(part2(input))
+
+
+# 100 000 000 000 000

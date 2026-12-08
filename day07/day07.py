@@ -1,6 +1,5 @@
 import os.path
 from dataclasses import dataclass
-from pydoc import resolve
 
 example = """A is at 10606,13707
 B is +17,-161 from A

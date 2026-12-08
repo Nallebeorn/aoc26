@@ -1,0 +1,73 @@
+Step 1:
+abcde
+^    v
+abcdea
+     5
+0
+     0
+
+Step 2:
+abcdea
+ ^^   vv
+abcdeacb
+     567
+ 12
+      1
+
+Step 3:
+abcdeacb
+  ^^^   vvv
+abcdeacbedc
+        891
+          0
+  234
+        3
+
+
+0 + 1 + 2 + 3 + 4 + 5 + 6
+
+1(1+1)
+/2 = 1 -> 5
+
+2(1+2)
+/2 = 3 -> 7
+
+Step 4:
+abcdeacbedc
+   ^^^^    vvvv
+abcdeacbedccaed
+
+Step 5:
+abcdeacbedccaed
+    ^^^^^      vvvvv
+abcdeacbedccaedebcae
+
+Step 6:
+abcdeacbedccaedebcae
+     ^^^^^^         vvvvvv
+abcdeacbedccaedebcaecdebca
+
+Step 7:
+abcdeacbedccaedebcaecdebca
+      ^^^^^^^             vvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebc
+
+Step 8:
+abcdeacbedccaedebcaecdebcaaccdebc
+       ^^^^^^^^                  vvvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdeb
+
+Step 9:
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdeb
+        ^^^^^^^^^                        vvvvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccde
+
+Step 10:
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccde
+         ^^^^^^^^^^                               vvvvvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccd
+
+Step 11:
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccd
+          ^^^^^^^^^^^                                       vvvvvvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc
