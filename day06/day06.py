@@ -102,27 +102,19 @@ def part2(input: str, known_coords: dict[int, tuple[int, int]], solve_for: int):
     real_corner_coords = {}
     # print("solutions", corner_solutions[0])
     for x1, y1 in corner_solutions[0]:
-        for corner2 in corner_solutions[1:]:
-            for x2, y2 in corner2:
-                if y1 == y2 and x1 != x2:
-                    dx = abs(x2 - x1)
-                    for corner3 in [c for c in corner_solutions[1:] if c != corner2]:
-                        for x3, y3 in corner3:
-                            if x3 == x1 and abs(y3 - y1) == dx:
-                                for corner4 in [
-                                    c
-                                    for c in corner_solutions[1:]
-                                    if c != corner2 and c != corner3
-                                ]:
-                                    for x4, y4 in corner4:
-                                        if abs(x4 - x1) == dx and abs(y4 - y1) == dx:
-                                            real_corner_coords = {
-                                                corners[0]: (x1, y1),
-                                                corners[corner_solutions.index(corner2)]: (x2, y2),
-                                                corners[corner_solutions.index(corner3)]: (x3, y3),
-                                                corners[corner_solutions.index(corner4)]: (x4, y4),
-                                            }
-                                            break
+        for x2, y2 in corner_solutions[1]:
+            for x3, y3 in corner_solutions[2]:
+                for x4, y4 in corner_solutions[3]:
+                    if y1 == y2 and x1 != x2:
+                        dx = abs(x2 - x1)
+                        if x3 == x1 and abs(y3 - y1) == dx and abs(x4 - x1) == dx and abs(y4 - y1) == dx:
+                            real_corner_coords = {
+                                corners[0]: (x1, y1),
+                                corners[1]: (x2, y2),
+                                corners[2]: (x3, y3),
+                                corners[3]: (x4, y4),
+                            }
+                            break
 
     # print("corner coords", real_corner_coords)
 
