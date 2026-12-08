@@ -89,13 +89,17 @@ def part2(input: str):
 
     resolved_coords = {}
     unprocessed = instructions.copy()
+    deltas_by_location: dict[tuple[str, str], tuple[int, int]] = {}
     while unprocessed:
         remaining = []
+        known_deltas = len(deltas_by_location)
         for instruction in unprocessed:
             match instruction:
                 case IsAt(coords=coords):
                     resolved_coords[instruction.location] = coords
                 case IsFrom(delta=(dx, dy), from_location=from_location):
+                    deltas_by_location[(from_location, instruction.location)] = (dx, dy)
+                    deltas_by_location[(instruction.location, from_location)] = (-dx, -dy)
                     if from_location in resolved_coords:
                         x, y = resolved_coords[from_location]
                         resolved_coords[instruction.location] = (x + dx, y + dy)
@@ -117,41 +121,31 @@ def part2(input: str):
                         bx, by = resolved_coords[b]
                         x, y = resolved_coords[instruction.location]
                         resolved_coords[a] = (2*x - bx, 2*y - by)
+                    elif instruction.location in resolved_coords and (a, b) in deltas_by_location:
+                        print("delta i")
+                        dx, dy = deltas_by_location[(a, b)]
+                        x, y = resolved_coords[instruction.location]
+                        resolved_coords[a] = (x - dx//2, y - dy//2)
+                        resolved_coords[b] = (x + dx//2, y + dy//2)
+                    elif a in resolved_coords and (instruction.location, b) in deltas_by_location:
+                        print("delta a")
+                        dx, dy = deltas_by_location[(instruction.location, b)]
+                        x, y = resolved_coords[a]
+                        resolved_coords[instruction.location] = (x + dx, y + dy)
+                        resolved_coords[b] = (x + dx*2, y + dy*2)
+                    elif b in resolved_coords and (a, instruction.location) in deltas_by_location:
+                        print("delta b")
+                        dx, dy = deltas_by_location[(a, instruction.location)]
+                        x, y = resolved_coords[b]
+                        resolved_coords[instruction.location] = (x - dx, y - dy)
+                        resolved_coords[a] = (x - dx*2, y - dy*2)
                     else:
                         remaining.append(instruction)
                 case _:
                     raise ValueError("unreachable")
-        if len(remaining) == len(unprocessed):
+        if len(remaining) == len(unprocessed) and len(deltas_by_location) == known_deltas:
             break
         unprocessed = remaining
-
-    web = []
-    frontier = ["X"]
-    visited = set()
-    while frontier:
-        relevant = frontier.pop()
-        if relevant in visited:
-            continue
-        visited.add(relevant)
-        for instruction in instructions:
-            match instruction:
-                case IsAt(location) if location == relevant:
-                    web.append(instruction)
-                    frontier.append(location)
-                case IsFrom(location, from_location=from_location) if (
-                    location == relevant or from_location == relevant
-                ):
-                    web.append(instruction)
-                    frontier.append(location)
-                    frontier.append(from_location)
-                case IsBetween(location, location1=a, location2=b) if (
-                    location == relevant or a == relevant or b == relevant
-                ):
-                    web.append(instruction)
-                    frontier.append(location)
-                    frontier.append(a)
-                    frontier.append(b)
-    print("web", len(visited), "/", len(resolved_coords), len(resolved_coords.keys() & visited))
 
     # print(unprocessed)
     print("unknown", len(unprocessed), "X" in resolved_coords, "WNBTKP" in resolved_coords, "CVJS" in resolved_coords)
