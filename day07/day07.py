@@ -94,50 +94,73 @@ def part2(input: str):
         remaining = []
         known_deltas = len(deltas_by_location)
         for instruction in unprocessed:
+            iloc = instruction.location
             match instruction:
                 case IsAt(coords=coords):
-                    resolved_coords[instruction.location] = coords
+                    resolved_coords[iloc] = coords
                 case IsFrom(delta=(dx, dy), from_location=from_location):
-                    deltas_by_location[(from_location, instruction.location)] = (dx, dy)
-                    deltas_by_location[(instruction.location, from_location)] = (-dx, -dy)
+                    deltas_by_location[(from_location, iloc)] = (dx, dy)
+                    deltas_by_location[(iloc, from_location)] = (-dx, -dy)
                     if from_location in resolved_coords:
                         x, y = resolved_coords[from_location]
-                        resolved_coords[instruction.location] = (x + dx, y + dy)
-                    elif instruction.location in resolved_coords:
-                        x, y = resolved_coords[instruction.location]
+                        resolved_coords[iloc] = (x + dx, y + dy)
+                    elif iloc in resolved_coords:
+                        x, y = resolved_coords[iloc]
                         resolved_coords[from_location] = (x - dx, y - dy)
                     else:
                         remaining.append(instruction)
                 case IsBetween(location1=a, location2=b):
+                    if (a, b) in deltas_by_location:
+                        print("infer")
+                        dx, dy = deltas_by_location[(a, b)]
+                        deltas_by_location[(a, iloc)] = (dx // 2, dy // 2)
+                        deltas_by_location[(iloc, a)] = (-dx // 2, -dy // 2)
+                        deltas_by_location[(iloc, b)] = (dx // 2, dy // 2)
+                        deltas_by_location[(b, iloc)] = (-dx // 2, -dy // 2)
+                    elif (a, iloc) in deltas_by_location:
+                        print("infer")
+                        dx, dy = deltas_by_location[(a, iloc)]
+                        deltas_by_location[(a, b)] = (dx * 2, dy * 2)
+                        deltas_by_location[(b, a)] = (-dx * 2, -dy * 2)
+                        deltas_by_location[(iloc, b)] = (dx, dy)
+                        deltas_by_location[(b, iloc)] = (-dx, -dy)
+                    elif (iloc, b) in deltas_by_location:
+                        print("infer")
+                        dx, dy = deltas_by_location[(iloc, b)]
+                        deltas_by_location[(a, iloc)] = (dx, dy)
+                        deltas_by_location[(iloc, a)] = (-dx, -dy)
+                        deltas_by_location[(a, b)] = (dx * 2, dy * 2)
+                        deltas_by_location[(b, a)] = (-dx * 2, -dy * 2)
+
                     if a in resolved_coords and b in resolved_coords:
                         ax, ay = resolved_coords[a]
                         bx, by = resolved_coords[b]
-                        resolved_coords[instruction.location] = ((bx + ax) // 2, (by + ay) // 2)
-                    elif a in resolved_coords and instruction.location in resolved_coords:
+                        resolved_coords[iloc] = ((bx + ax) // 2, (by + ay) // 2)
+                    elif a in resolved_coords and iloc in resolved_coords:
                         ax, ay = resolved_coords[a]
-                        x, y = resolved_coords[instruction.location]
+                        x, y = resolved_coords[iloc]
                         resolved_coords[b] = (2*x - ax, 2*y - ay)
-                    elif b in resolved_coords and instruction.location in resolved_coords:
+                    elif b in resolved_coords and iloc in resolved_coords:
                         bx, by = resolved_coords[b]
-                        x, y = resolved_coords[instruction.location]
+                        x, y = resolved_coords[iloc]
                         resolved_coords[a] = (2*x - bx, 2*y - by)
-                    elif instruction.location in resolved_coords and (a, b) in deltas_by_location:
+                    elif iloc in resolved_coords and (a, b) in deltas_by_location:
                         print("delta i")
                         dx, dy = deltas_by_location[(a, b)]
-                        x, y = resolved_coords[instruction.location]
+                        x, y = resolved_coords[iloc]
                         resolved_coords[a] = (x - dx//2, y - dy//2)
                         resolved_coords[b] = (x + dx//2, y + dy//2)
-                    elif a in resolved_coords and (instruction.location, b) in deltas_by_location:
+                    elif a in resolved_coords and (iloc, b) in deltas_by_location:
                         print("delta a")
-                        dx, dy = deltas_by_location[(instruction.location, b)]
+                        dx, dy = deltas_by_location[(iloc, b)]
                         x, y = resolved_coords[a]
-                        resolved_coords[instruction.location] = (x + dx, y + dy)
+                        resolved_coords[iloc] = (x + dx, y + dy)
                         resolved_coords[b] = (x + dx*2, y + dy*2)
-                    elif b in resolved_coords and (a, instruction.location) in deltas_by_location:
+                    elif b in resolved_coords and (a, iloc) in deltas_by_location:
                         print("delta b")
-                        dx, dy = deltas_by_location[(a, instruction.location)]
+                        dx, dy = deltas_by_location[(a, iloc)]
                         x, y = resolved_coords[b]
-                        resolved_coords[instruction.location] = (x - dx, y - dy)
+                        resolved_coords[iloc] = (x - dx, y - dy)
                         resolved_coords[a] = (x - dx*2, y - dy*2)
                     else:
                         remaining.append(instruction)
