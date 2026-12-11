@@ -1,3 +1,4 @@
+from collections import deque
 import heapq
 import os.path
 import time
@@ -78,6 +79,8 @@ def solve_region(region):
     return sum(solve_robot(robot, shelter) for robot, shelter in zip(robots, shelters))
 
 def solve_region_broadcast(region):
+    t0 = time.perf_counter();
+
     height = len(region)
     width = len(region[0])
     crystals = [False] * width * height
@@ -90,20 +93,6 @@ def solve_region_broadcast(region):
                 robot_starts.append((x, y))
             elif c == "S":
                 shelters.append((x, y))
-
-    def single_heuristic(robot, shelter):
-        rx, ry = robot
-        sx, sy = shelter
-        return abs(rx - sx) + abs(ry - sy)
-
-    def heuristic(robots):
-        return max(
-            shortest_path_at[robot]
-            if robot in shortest_path_at
-            else single_heuristic(robot, shelter)
-            for robot, shelter in zip(robots, shelters)
-        )
-
     # def heuristic(robots):
         # return min(solve_robot(robot, shelter) for robot, shelter in zip(robots, shelters))
 
@@ -111,41 +100,32 @@ def solve_region_broadcast(region):
         x, y = pos
         return not crystals[y * width + x]
 
-    shortest_path_at = {}
-    def solve_robot(robot, shelter):
-        frontier = []
-        heapq.heappush(frontier, (robot, 0))
-        shortest_path_at[robot] = 0
-        while frontier:
-            (x, y), _priority = heapq.heappop(frontier)
+    dist_from_goal = {}
+    bfs = deque((x, y, 0) for x, y in shelters)
+    while bfs:
+        x, y, dist = bfs.popleft()
+        dist_from_goal[(x, y)] = dist
 
-            if (x, y) == shelter:
-                return shortest_path_at[(x, y)]
+        for dx, dy in [(1, 0), (0, 1), (-1, 0), (0, -1)]:
+            newx, newy = x + dx, y + dy
+            if (newx, newy) not in dist_from_goal and can_move_to((newx, newy)):
+                bfs.append((newx, newy, dist + 1))
 
-            for dx, dy in [(1, 0), (0, 1), (-1, 0), (0, -1)]:
-                new_pos = (x + dx, y + dy)
-                if not can_move_to(new_pos):
-                    continue
-                new_cost = shortest_path_at[(x, y)] + 1
+    def heuristic(robots):
+        return max(dist_from_goal[(x, y)] for x, y in robots)
 
-
-                if new_pos not in shortest_path_at or new_cost < shortest_path_at[new_pos]:
-                    shortest_path_at[new_pos] = new_cost
-                    heapq.heappush(frontier, (new_pos, new_cost + single_heuristic(new_pos, shelter)))
-
-        raise ValueError("Failed to find path for single robot")
-
-    for robot, shelter in zip(robot_starts, shelters):
-        solve_robot(robot, shelter)
+    def tiebreaker(robots):
+        return sum(dist_from_goal[(x, y)] for x, y in robots)
 
     frontier = []
-    heapq.heappush(frontier, (tuple(robot_starts), 0))
+    heapq.heappush(frontier, (0, 0, tuple(robot_starts)))
     shortest_path_at = {tuple(robot_starts): 0}
     while frontier:
-        robots, _priority = heapq.heappop(frontier)
+        _priority, _tiebreaker, robots = heapq.heappop(frontier)
 
         if all(pos == shelter for pos, shelter in zip(robots, shelters)):
             print(shortest_path_at[robots])
+            print(f"took {time.perf_counter()-t0:.4f}s")
             return shortest_path_at[robots]
 
         for dx, dy in [(1, 0), (0, 1), (-1, 0), (0, -1)]:
@@ -159,7 +139,7 @@ def solve_region_broadcast(region):
 
             if new_robots not in shortest_path_at or new_cost < shortest_path_at[new_robots]:
                 shortest_path_at[new_robots] = new_cost
-                heapq.heappush(frontier, (new_robots, new_cost + heuristic(new_robots)))
+                heapq.heappush(frontier, (new_cost + heuristic(new_robots), tiebreaker(robots), new_robots))
 
     raise ValueError("Failed to find path")
 
