@@ -28,14 +28,32 @@ def part1(input: str):
 def part2(input: str):
     lines = input.strip().splitlines()
     seed = lines[0].split()[-1]
-    pass_start = int(lines[1].split()[-1]) - 1# + 100000000000000
+    pass_start = int(lines[1].split()[-1]) - 1 + 100000000000000
     pass_length = int(lines[2].split()[-1])
     # print(seed, pass_start, pass_length)
+    strlen = len(seed)
+    n = 1
+    mappings = []
+    while strlen < pass_start + pass_length:
+        n0 = n - 1
+        mappings.append((strlen, n0))
+        strlen += n
+        n += 1
+    mappings.reverse()
+    print("made mappings")
 
     def resolve_char(i: int) -> str:
+        print("resolve", i)
         if i < len(seed):
             return seed[i]
-        return "" # how to derive?
+        s, n0 = next((s, n) for s, n in mappings if s <= i)
+        inner = i - s
+        return resolve_char(n0 + n0 - inner)
+
+    # print(mappings)
+    print(len(mappings))
+
+    return "".join(resolve_char(i) for i in range(pass_start, pass_start + pass_length))
 
 
 
@@ -55,7 +73,7 @@ print("## Part 1")
 print(part1(input))
 print()
 print("## Part 2")
-# print(part2(input))
+print(part2(input))
 
 
 # 100 000 000 000 000
