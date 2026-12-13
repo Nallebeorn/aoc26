@@ -53,7 +53,23 @@ def part1(input: str):
 
 
 def part2(input: str):
-    return
+    software = [parse_instruction(line) for line in input.strip().splitlines()]
+    frontier = [(len(software) - 1, 2026)]
+    result = []
+    while frontier:
+        idx, acc = frontier.pop()
+        if idx < 0:
+            result.append(acc)
+        else:
+            acc_sign, operand, comparator, refvalue = software[idx]
+            prev_acc = (acc - operand) * acc_sign
+            if evaluate_condition(prev_acc, comparator, refvalue):
+                frontier.append((idx - 1, prev_acc))
+            if not evaluate_condition(acc, comparator, refvalue):
+                frontier.append((idx - 1, acc))
+    # result.sort()
+    # print(result)
+    return len(result)
 
 
 
