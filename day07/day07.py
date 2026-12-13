@@ -166,9 +166,26 @@ def part2(input: str):
                         remaining.append(instruction)
                 case _:
                     raise ValueError("unreachable")
+
+        deltas_by_location_items = list(deltas_by_location.items())
+        for (a, b), (dx, dy) in deltas_by_location_items:
+            for (b2, c), (dx2, dy2) in deltas_by_location_items:
+                if b == b2:
+                    deltas_by_location[(a, c)] = (dx + dx2, dy + dy2)
+
         if len(remaining) == len(unprocessed) and len(deltas_by_location) == known_deltas:
             break
         unprocessed = remaining
+
+
+    for unin in unprocessed:
+        match unin:
+            case IsBetween():
+                if unin.location in resolved_coords or unin.location1 in resolved_coords or unin.location2 in resolved_coords:
+                    print(unin)
+            case IsFrom():
+                if unin.location in resolved_coords or unin.from_location in resolved_coords:
+                    print(unin)
 
     # print(unprocessed)
     print("unknown", len(unprocessed), "X" in resolved_coords, "WNBTKP" in resolved_coords, "CVJS" in resolved_coords)
