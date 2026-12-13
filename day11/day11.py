@@ -54,22 +54,26 @@ def part1(input: str):
 
 def part2(input: str):
     software = [parse_instruction(line) for line in input.strip().splitlines()]
-    frontier = [(len(software) - 1, 2026)]
-    result = []
-    while frontier:
-        idx, acc = frontier.pop()
-        if idx < 0:
-            result.append(acc)
-        else:
-            acc_sign, operand, comparator, refvalue = software[idx]
+    count = 0
+    candidates = [2026]
+    for idx in reversed(range(len(software))):
+        acc_sign, operand, comparator, refvalue = software[idx]
+        new_candidates = []
+        for acc in candidates:
             prev_acc = (acc - operand) * acc_sign
-            if evaluate_condition(prev_acc, comparator, refvalue):
-                frontier.append((idx - 1, prev_acc))
-            if not evaluate_condition(acc, comparator, refvalue):
-                frontier.append((idx - 1, acc))
+            could_pass = evaluate_condition(prev_acc, comparator, refvalue)
+            could_fail = not evaluate_condition(acc, comparator, refvalue)
+            if could_pass:
+                new_candidates.append(prev_acc)
+            if could_fail:
+                new_candidates.append(acc)
+            if could_pass and could_fail:
+                count += 1
+                print(count, len(candidates))
+        candidates = new_candidates
     # result.sort()
     # print(result)
-    return len(result)
+    return count
 
 
 
